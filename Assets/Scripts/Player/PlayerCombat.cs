@@ -143,6 +143,29 @@ public class PlayerCombat
         }
     }
 
+    // Uses the same player attack, crit, lifesteal, and IDamageable pipeline as a normal attack,
+    // but keeps a skill's already-selected target locked for its delayed impact.
+    public void ApplySkillDamageToEnemy(EnemyAI target, float damageMultiplier)
+    {
+        if (owner.Stats == null || owner.Stats.isDead || target == null || target.IsDead || !target.gameObject.activeInHierarchy)
+            return;
+
+        int damage = Mathf.RoundToInt(owner.Stats.attack.Value * Mathf.Max(0f, damageMultiplier));
+        bool isCrit = Random.Range(0f, 100f) < owner.Stats.GetCritChance();
+        if (isCrit) damage = Mathf.RoundToInt(damage * 1.5f);
+
+        target.TakeDamage(damage, isCrit);
+
+        int healed = Mathf.Max(0, owner.Stats.HealFromLifeSteal(damage));
+        if (healed > 0)
+        {
+            FloatingTextSpawner.Instance?.SpawnText(
+                $"+{healed}",
+                owner.transform.position + Vector3.up,
+                new Color(0.3f, 1f, 0.3f));
+        }
+    }
+
     public void FindClosestEnemy()
     {
         EnemyTracker tracker = EnemyTracker.Instance;

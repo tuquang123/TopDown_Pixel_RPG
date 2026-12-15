@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 619706348994272467}
   - component: {fileID: 2637276028668302027}
   - component: {fileID: 8803501536837727379}
+  - component: {fileID: 971199935499709401}
   m_Layer: 5
   m_Name: 'EquipButton '
   m_TagString: Untagged
@@ -257,6 +258,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &971199935499709401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712943683167979532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 896582c62ef946cbba458031c2041e07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sfxName: Click
 --- !u!1 &1066401544199862066
 GameObject:
   m_ObjectHideFlags: 0
@@ -1855,7 +1869,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 381.31, y: -476.49768}
-  m_SizeDelta: {x: 328.764, y: 549.346}
+  m_SizeDelta: {x: 328.76404, y: 549.346}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3956131962469126449
 MonoBehaviour:

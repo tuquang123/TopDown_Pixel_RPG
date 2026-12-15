@@ -268,6 +268,12 @@ public class PlayerController : Singleton<PlayerController>, IGameEventListener,
         combatLogic.ApplyAttackDamage(isSkill, skill);
     }
 
+    public void ApplySkillDamageToEnemy(EnemyAI target, float damageMultiplier)
+    {
+        EnsureLogicInitialized();
+        combatLogic.ApplySkillDamageToEnemy(target, damageMultiplier);
+    }
+
     protected void FindClosestEnemy()
     {
         EnsureLogicInitialized();

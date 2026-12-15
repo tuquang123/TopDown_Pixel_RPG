@@ -9,9 +9,9 @@ public enum SkillID {
     HealthBoost, ManaBoost, AttackBoost, DefenseBoost,
     SpeedBoost, CritChanceBoost, AttackSpeedBoost, Invincible,
    
-    LifeDrain
+    LifeDrain,
+    HolySwordFall
 }
-
 [CreateAssetMenu(fileName = "New Skill", menuName = "Skill System/Skill Data")]
 public class SkillData : ScriptableObject
 {
@@ -119,7 +119,6 @@ public class SkillData : ScriptableObject
     }
    
 }
-
 [System.Serializable]
 public class SkillLevelStat
 {
@@ -134,3 +133,4 @@ public class SkillLevelStat
     [LabelText("Prefab (Override)")]
     public GameObject overridePrefab;
 }
+

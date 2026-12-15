@@ -109,21 +109,19 @@ public class LevelUpSkillPopup : BasePopup
         SkillSystem skillSystem = CommonReferent.Instance.skill;
         if (skillSystem == null) return;
 
-        List<SkillData> passiveSkills = skillSystem.skillList
-            .Where(s => s.skillType == SkillType.Passive)
+        List<SkillData> availableSkills = skillSystem.skillList
             .Where(s => s.requiredLevel <= currentPlayerLevel)
             .Where(s => skillSystem.GetSkillLevel(s.skillID) < s.maxLevel)
             .ToList();
 
-        if (passiveSkills.Count == 0)
+        if (availableSkills.Count == 0)
         {
-            passiveSkills = skillSystem.skillList
-                .Where(s => s.skillType == SkillType.Passive)
+            availableSkills = skillSystem.skillList
                 .Where(s => skillSystem.GetSkillLevel(s.skillID) < s.maxLevel)
                 .ToList();
         }
 
-        if (passiveSkills.Count == 0)
+        if (availableSkills.Count == 0)
         {
             Debug.Log("[LevelUp] All skills are already max level!");
             allowClose = true;
@@ -131,7 +129,7 @@ public class LevelUpSkillPopup : BasePopup
             return;
         }
 
-        List<SkillData> shuffled = new List<SkillData>(passiveSkills);
+        List<SkillData> shuffled = new List<SkillData>(availableSkills);
         for (int i = 0; i < shuffled.Count; i++)
         {
             int rnd = Random.Range(i, shuffled.Count);

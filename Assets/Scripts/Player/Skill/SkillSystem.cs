@@ -42,6 +42,8 @@ public class SkillFactory
 
             case SkillID.LifeDrain:
                 return new LifeDrainSkill();
+            case SkillID.HolySwordFall:
+                return new HolySwordFallSkill();
             default:
                 throw new ArgumentException("Skill not found for this ID.");
         }
