@@ -18,6 +18,7 @@ public class EnemyHealthUI : MonoBehaviour
 
     [Header("Colors")]
     [SerializeField] private Color enemyHpColor = Color.red;
+    [SerializeField] private Color allyHpColor = Color.green;
    
     private Camera mainCamera;
     private float hideTimer;
@@ -42,6 +43,12 @@ public class EnemyHealthUI : MonoBehaviour
     private void Awake()
     {
         mainCamera = Camera.main;
+        if (nameAndLevelText == null)
+        {
+            Transform nameTransform = transform.Find("name&lv");
+            if (nameTransform != null)
+                nameAndLevelText = nameTransform.GetComponent<TextMeshProUGUI>();
+        }
         HideUI();
     }
 
@@ -171,8 +178,8 @@ public class EnemyHealthUI : MonoBehaviour
         {
             info.isAlly = true;
             info.maxHealth = ally.MaxHP;
-            info.displayName = $"{ally.HeroName}";
-            info.sliderColor = enemyHpColor;
+            info.displayName = string.IsNullOrEmpty(ally.HeroName) ? ally.gameObject.name : ally.HeroName;
+            info.sliderColor = allyHpColor;
             autoHide = false;
         }
         else if (target.TryGetComponent(out DestructibleObject destruct))
@@ -199,7 +206,11 @@ public class EnemyHealthUI : MonoBehaviour
         healthSlider.value = maxHealth;
 
         if (nameAndLevelText != null)
+        {
+            bool showName = info.isAlly && !string.IsNullOrEmpty(info.displayName);
             nameAndLevelText.text = info.displayName;
+            nameAndLevelText.gameObject.SetActive(showName);
+        }
 
         if (hpText != null)
             hpText.text = $"{maxHealth}/{maxHealth}";
@@ -221,6 +232,19 @@ public class EnemyHealthUI : MonoBehaviour
         }
         else if (currentTarget.target.TryGetComponent(out AllyStats ally))
         {
+            maxHealth = ally.MaxHP;
+            currentTarget.maxHealth = maxHealth;
+            currentTarget.displayName = string.IsNullOrEmpty(ally.HeroName) ? ally.gameObject.name : ally.HeroName;
+            currentTarget.sliderColor = allyHpColor;
+
+            healthSlider.maxValue = maxHealth;
+            if (nameAndLevelText != null)
+            {
+                nameAndLevelText.text = currentTarget.displayName;
+                nameAndLevelText.gameObject.SetActive(!string.IsNullOrEmpty(currentTarget.displayName));
+            }
+            SetSliderColor(allyHpColor);
+
             currentHp = ally.CurrentHP;
         }
         else if (currentTarget.target.TryGetComponent(out DestructibleObject destruct))

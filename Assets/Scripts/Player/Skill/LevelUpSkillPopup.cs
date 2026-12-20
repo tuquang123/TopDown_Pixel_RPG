@@ -307,6 +307,7 @@ public class LevelUpSkillPopup : BasePopup
         if (success)
         {
             skillSystem.DecrementSkillPoint();
+            skillSystem.TryAutoAssignToEmptySlot(skill.skillID);
             Debug.Log($"[LevelUp] Applied: {skill.skillName}");
         }
         else

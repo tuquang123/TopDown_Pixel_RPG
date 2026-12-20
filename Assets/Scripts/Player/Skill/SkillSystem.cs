@@ -396,12 +396,45 @@ public class SkillSystem : MonoBehaviour
     {
         return unlockedSkills.ContainsKey(skillID);
     }
+
+    public bool IsSkillAssigned(SkillID skillID)
+    {
+        if (skillID == SkillID.None) return false;
+
+        foreach (var kvp in assignedSkills)
+        {
+            if (kvp.Value == skillID)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Auto-assigns an unlocked active skill to the first empty slot if it is not already assigned.
+    /// </summary>
+    public bool TryAutoAssignToEmptySlot(SkillID skillID)
+    {
+        SkillData data = GetSkillData(skillID);
+        if (data == null || data.skillType != SkillType.Active)
+            return false;
+
+        if (!IsSkillUnlocked(skillID) || IsSkillAssigned(skillID))
+            return false;
+
+        int availableSlot = GetFirstAvailableSlot();
+        if (availableSlot == -1)
+            return false;
+
+        AssignSkillToSlot(availableSlot, skillID);
+        return true;
+    }
     
     public SkillID GetAssignedSkill(int index)
     {
-        if (index < 0 || index >= assignedSkills.Count)
+        if (index < 0 || index >= 5)
             return SkillID.None;
-        return assignedSkills[index];
+        return assignedSkills.TryGetValue(index, out SkillID skillID) ? skillID : SkillID.None;
     }
 
 
