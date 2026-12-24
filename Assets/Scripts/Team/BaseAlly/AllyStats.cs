@@ -47,12 +47,17 @@ public class AllyStats : MonoBehaviour , IDamageable , IBuffableStats
         moveSpeed = data.speed;
         this.nameHero = nameHero;
 
+        if (TryGetComponent(out AllyBaseAI ai))
+            ai.IsDead = false;
+
         if (healthUI != null)
             healthUI.SetTarget(gameObject);
     }
 
     public void TakeDamage(int damage , bool isCrit = false)
     {
+        if (IsDead) return;
+
         int finalDamage = Mathf.Max(damage - armor, 1);
         currentHP -= finalDamage;
         anim?.SetTrigger(HurtTrigger);
@@ -71,6 +76,16 @@ public class AllyStats : MonoBehaviour , IDamageable , IBuffableStats
     {
         Debug.Log($"{gameObject.name} đã chết.");
         anim?.SetTrigger(DeadTrigger);
+
+        if (TryGetComponent(out AllyBaseAI ai))
+            ai.IsDead = true;
+
+        if (healthUI != null)
+        {
+            Destroy(healthUI.gameObject);
+            healthUI = null;
+        }
+
         gameObject.SetActive(false);
     }
     public void ModifyAttack(float amount, float duration)
