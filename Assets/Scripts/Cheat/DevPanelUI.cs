@@ -8,9 +8,9 @@ public class DevPanelUI : MonoBehaviour
     [SerializeField] private PlayerStats playerStats;
 
     [Header("Cheat Amount")]
-    [SerializeField] private int   cheatGoldAmount  = 1000;
-    [SerializeField] private int   cheatGemAmount   = 10;
-    [SerializeField] private float cheatStatAmount  = 5f;
+    [SerializeField] private int   cheatGoldAmount  = 100000;
+    [SerializeField] private int   cheatGemAmount   = 1000;
+    [SerializeField] private float cheatStatAmount  = 500f;
 
     [Header("Texts")]
     [SerializeField] private TextMeshProUGUI levelText;
@@ -168,9 +168,9 @@ public class DevPanelUI : MonoBehaviour
         SaveGame();
     }
 
-    public void CheatNextWave()
+    public void CheatNextMap()
     {
-        WaveManager.Instance?.ForceNextWave();
+        WaveManager.Instance?.ForceNextMap();
         RefreshUI();
     }
 

@@ -796,6 +796,10 @@ public class WaveManager : Singleton<WaveManager>
             deathHandlers.Remove(ai);
         }
 
+        // Thanh HP nằm trên Canvas riêng, không phải con của quái. Khi quái bị
+        // trả về pool thì cần hủy nó thủ công, giống luồng EnemyAI.Die().
+        ai.AssignHealthUI(null);
+
         ai.gameObject.SetActive(false);
 
         if (ObjectPooler.Instance != null)
@@ -1005,27 +1009,46 @@ public class WaveManager : Singleton<WaveManager>
         StartNextWave();
     }
 
-    public void ForceNextWave()
+    public void ForceNextMap()
     {
-        currentWave++;
-        bool isBossWave = currentWave % Mathf.Max(1, GetStageWaveConfig().bossWaveFrequency) == 0;
-
-        SaveProgress();
-        OnWaveStarted?.Invoke(currentWave, currentStage, isBossWave);
-
-        if (isBossWave)
-        {
-            StartCoroutine(BossWaveRoutine());
-            return;
-        }
-
+        // Dừng spawn/boss/OOB checker của map hiện tại trước khi thay map.
+        StopAllCoroutines();
+        waveActive       = false;
         isBossWaveActive = false;
+        spawnBlocked     = false;
 
-        int   count    = GetStageWaveConfig().enemiesBaseCount + (currentWave - 1) * GetStageWaveConfig().enemiesPerWave;
-        float interval = Mathf.Max(GetStageWaveConfig().minSpawnInterval,
-            GetStageWaveConfig().baseSpawnInterval - (currentWave - 1) * GetStageWaveConfig().spawnIntervalDecayPerWave);
+        if (bossWarningUI != null)
+            bossWarningUI.SetVisible(false);
 
-        StartCoroutine(SpawnWaveRoutine(count, interval));
+        // Xóa toàn bộ quái còn lại của map cũ.
+        ClearAllEnemies();
+
+        // Tính theo wave, không theo số stage: mỗi N wave là một map/stage.
+        // Với N = 5: wave 1-5 -> map mới bắt đầu wave 6; wave 6-10 -> wave 11.
+        int wavesPerStage = Mathf.Max(1, GetStageWaveConfig().bossWaveFrequency);
+        currentWave = Mathf.Max(
+            wavesPerStage,
+            Mathf.CeilToInt(Mathf.Max(1, currentWave) / (float)wavesPerStage) * wavesPerStage
+        );
+
+        // Tăng stage, đổi map, cập nhật quest và thưởng như clear map bình thường.
+        bool waitingForReward = AdvanceStage(StartNextWaveOnNewMap);
+
+        if (!waitingForReward)
+            StartNextWaveOnNewMap();
+    }
+
+    private void StartNextWaveOnNewMap()
+    {
+        StartCoroutine(StartNextWaveWhenMapIsReady());
+    }
+
+    private IEnumerator StartNextWaveWhenMapIsReady()
+    {
+        // Đợi map mới instantiate xong rồi mới spawn wave mới.
+        yield return new WaitWhile(() => pendingMapPrefab != null);
+
+        StartNextWave();
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -1064,4 +1087,5 @@ public class WaveManager : Singleton<WaveManager>
         }
     }
 #endif
+
 }
